@@ -63,7 +63,7 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("com.google.android.material:material:1.12.0")
+    // No Material Components widgets are used; theme is AppCompat-based.
     // EncryptedSharedPreferences for the login token.
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
 
