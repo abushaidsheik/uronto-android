@@ -10,8 +10,7 @@ plugins {
 allprojects {
     tasks.configureEach {
         val interesting = listOf(
-            "Manifest", "Resource", "Kotlin", "JavaWithJavac",
-            "merge", "package", "process", "compile", "dex", "assemble"
+            "process", "compile", "dex", "packageDebug", "assemble"
         ).any { name.contains(it) }
         if (interesting) {
             doFirst { println("::error::DIAG-TASK " + path) }
