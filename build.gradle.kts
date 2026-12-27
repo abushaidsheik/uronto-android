@@ -9,7 +9,13 @@ plugins {
 // it starts so the failing stage is visible without log access.
 allprojects {
     tasks.configureEach {
-        doFirst { println("::warning::DIAG-TASK " + path) }
-        doLast { println("::warning::DIAG-DONE " + path) }
+        val interesting = listOf(
+            "Manifest", "Resource", "Kotlin", "JavaWithJavac",
+            "merge", "package", "process", "compile", "dex", "assemble"
+        ).any { name.contains(it) }
+        if (interesting) {
+            doFirst { println("::error::DIAG-TASK " + path) }
+            doLast { println("::error::DIAG-DONE " + path) }
+        }
     }
 }
