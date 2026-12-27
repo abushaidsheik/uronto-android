@@ -30,15 +30,9 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- WireGuard GoBackend VPN service (from the tunnel library). -->
-        <service
-            android:name="com.wireguard.android.backend.GoBackend$VpnService"
-            android:exported="true"
-            android:permission="android.permission.BIND_VPN_SERVICE">
-            <intent-filter>
-                <action android:name="android.net.VpnService" />
-            </intent-filter>
-        </service>
+        <!-- WireGuard GoBackend VPN service is declared by the tunnel
+             library itself (exported=false); redeclaring it here caused a
+             manifest merger conflict, so it is intentionally not repeated. -->
 
     </application>
 

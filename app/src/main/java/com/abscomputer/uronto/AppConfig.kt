@@ -27,8 +27,11 @@ object AppConfig {
      */
     const val BKASH_PACKAGE = "com.bKash.customerapp"
 
-    /** WireGuard tunnel name shown in the Android VPN notification. */
-    const val TUNNEL_NAME = "Uronto VPN"
+    /**
+     * WireGuard tunnel name. Must match [a-zA-Z0-9_=+.-]{1,15} (no spaces),
+     * otherwise the tunnel library rejects it at runtime.
+     */
+    const val TUNNEL_NAME = "UrontoVPN"
 
     /**
      * GitHub repository that publishes release APKs (auto-update check).
