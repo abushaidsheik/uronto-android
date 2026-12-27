@@ -22,14 +22,4 @@ gradle.addListener(object : org.gradle.api.execution.TaskExecutionListener {
         }
     }
 })
-allprojects {
-    tasks.configureEach {
-        val interesting = listOf(
-            "process", "compile", "dex", "packageDebug", "assemble"
-        ).any { name.contains(it) }
-        if (interesting) {
-            doFirst { println("::error::DIAG-TASK " + path) }
-            doLast { println("::error::DIAG-DONE " + path) }
-        }
-    }
-}
+
