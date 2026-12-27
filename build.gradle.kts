@@ -10,5 +10,6 @@ plugins {
 allprojects {
     tasks.configureEach {
         doFirst { println("::warning::DIAG-TASK " + path) }
+        doLast { println("::warning::DIAG-DONE " + path) }
     }
 }
