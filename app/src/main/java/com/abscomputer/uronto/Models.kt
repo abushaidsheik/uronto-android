@@ -126,9 +126,54 @@ data class PackageInfo(
     }
 }
 
+/**
+ * One signed-in device from the optional me.devices list (device limit:
+ * one mobile + one computer + one browser). Field names are read
+ * defensively, same as the other models.
+ */
+data class DeviceInfo(
+    val type: String = "",
+    val name: String = "",
+    val lastSeen: String = "",
+    val isCurrent: Boolean = false
+) {
+    val typeLabel: String
+        get() = when (type.lowercase()) {
+            "android", "mobile", "phone" -> "Mobile · মোবাইল"
+            "desktop", "windows", "computer", "pc" -> "Computer · কম্পিউটার"
+            "extension", "browser" -> "Browser · ব্রাউজার"
+            else -> type.ifBlank { "Device · ডিভাইস" }
+        }
+
+    companion object {
+        fun fromJson(o: JSONObject): DeviceInfo = DeviceInfo(
+            type = o.optString("device_type").ifBlank { o.optString("type") },
+            name = o.optString("device_name")
+                .ifBlank { o.optString("name") }
+                .ifBlank { o.optString("model") },
+            lastSeen = o.optString("last_seen")
+                .ifBlank { o.optString("last_seen_at") }
+                .ifBlank { o.optString("updated_at") },
+            isCurrent = o.optBoolean("is_current", false) ||
+                o.optBoolean("current", false) ||
+                o.optBoolean("this_device", false)
+        )
+
+        fun listFromJson(arr: JSONArray?): List<DeviceInfo> {
+            if (arr == null) return emptyList()
+            val out = ArrayList<DeviceInfo>()
+            for (i in 0 until arr.length()) {
+                arr.optJSONObject(i)?.let { out.add(fromJson(it)) }
+            }
+            return out
+        }
+    }
+}
+
 data class MeResult(
     val user: UserInfo,
-    val orders: List<OrderInfo>
+    val orders: List<OrderInfo>,
+    val devices: List<DeviceInfo> = emptyList()
 ) {
     /** The order the home screen should drive: first active, else first. */
     val currentOrder: OrderInfo?

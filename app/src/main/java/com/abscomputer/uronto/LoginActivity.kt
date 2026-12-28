@@ -2,7 +2,9 @@ package com.abscomputer.uronto
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -36,6 +38,12 @@ class LoginActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.textVersion).text =
             "Uronto VPN v${BuildConfig.VERSION_NAME} · Powered by ABS Computer"
 
+        // e.g. signed out because the account was signed in on another
+        // phone (device limit) — show the honest reason on this screen.
+        intent.getStringExtra(EXTRA_LOGIN_MESSAGE)
+            ?.takeIf { it.isNotBlank() }
+            ?.let { showError(textError, it) }
+
         btnLogin.setOnClickListener {
             val identifier = inputIdentifier.text.toString().trim()
             val password = inputPassword.text.toString()
@@ -50,6 +58,7 @@ class LoginActivity : AppCompatActivity() {
                     ApiClient.login(
                         identifier = identifier,
                         password = password,
+                        deviceName = deviceName(),
                         onOk = { token, _ ->
                             session.token = token
                             goHome()
@@ -69,6 +78,27 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Best available device name for the device-limit list: the name the
+     * owner gave the phone, else manufacturer + model.
+     */
+    private fun deviceName(): String {
+        val given = try {
+            Settings.Global.getString(contentResolver, Settings.Global.DEVICE_NAME)
+        } catch (_: Exception) {
+            null
+        }?.trim().orEmpty()
+        if (given.isNotBlank()) return given
+        val manufacturer = Build.MANUFACTURER?.trim().orEmpty()
+        val model = Build.MODEL?.trim().orEmpty()
+        return when {
+            manufacturer.isBlank() -> model.ifBlank { "Android phone" }
+            model.isBlank() -> manufacturer
+            model.startsWith(manufacturer, ignoreCase = true) -> model
+            else -> "$manufacturer $model"
+        }
+    }
+
     private fun showError(view: TextView, message: String) {
         view.text = message
         view.visibility = View.VISIBLE
@@ -85,5 +115,9 @@ class LoginActivity : AppCompatActivity() {
         } catch (_: Exception) {
             // No browser available; nothing sensible to do here.
         }
+    }
+
+    companion object {
+        const val EXTRA_LOGIN_MESSAGE = "login_message"
     }
 }

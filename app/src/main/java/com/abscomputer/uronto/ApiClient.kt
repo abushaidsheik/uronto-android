@@ -15,8 +15,13 @@ import java.util.concurrent.Executors
  * Client for https://abs-computer.com/uronto-api.php
  *
  * Contract (API is being built in parallel - keep this in sync):
- *   POST ?action=login    identifier, password        -> {ok, token, user}
- *   GET  ?action=me       Authorization: Bearer token -> {ok, user, orders:[...]}
+ *   POST ?action=login    identifier, password, device_name, device_type
+ *                                                       -> {ok, token, user}
+ *   GET  ?action=me       Authorization: Bearer token -> {ok, user, orders:[...],
+ *                                                          devices:[...] (optional)}
+ * Device limit (owner decision 2026-12-29): one mobile + one computer +
+ * one browser. A token revoked by a newer login of the same device type
+ * gets me -> 401 error="signed_in_elsewhere" + message_bn.
  *   GET  ?action=packages                             -> {ok, packages:[...]}
  *   POST ?action=logout   Authorization: Bearer token -> {ok}
  *
@@ -29,12 +34,23 @@ object ApiClient {
     private val io = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
 
-    class ApiException(message: String, val httpCode: Int = 0) : Exception(message)
+    class ApiException(
+        message: String,
+        val httpCode: Int = 0,
+        /** Server error code, e.g. "signed_in_elsewhere". Empty if none. */
+        val errorCode: String = ""
+    ) : Exception(message)
+
+    const val ERROR_SIGNED_IN_ELSEWHERE = "signed_in_elsewhere"
+    const val MSG_SIGNED_IN_ELSEWHERE =
+        "Signed in on another device — please sign in again. · " +
+            "অন্য ডিভাইসে লগইন হয়েছে — আবার লগইন করুন।"
 
     // ---------------------------------------------------------------- login
     fun login(
         identifier: String,
         password: String,
+        deviceName: String,
         onOk: (token: String, user: UserInfo) -> Unit,
         onErr: (String) -> Unit
     ) {
@@ -42,7 +58,9 @@ object ApiClient {
             try {
                 val body = formBody(
                     "identifier" to identifier,
-                    "password" to password
+                    "password" to password,
+                    "device_name" to deviceName.ifBlank { "Android phone" },
+                    "device_type" to "android"
                 )
                 val json = request("login", method = "POST", token = null, form = body)
                 ensureOk(json)
@@ -60,7 +78,7 @@ object ApiClient {
     fun me(
         token: String,
         onOk: (MeResult, rawJson: String) -> Unit,
-        onErr: (String, httpCode: Int) -> Unit
+        onErr: (String, httpCode: Int, errorCode: String) -> Unit
     ) {
         io.execute {
             try {
@@ -68,14 +86,16 @@ object ApiClient {
                 ensureOk(json)
                 val result = MeResult(
                     user = UserInfo.fromJson(json.optJSONObject("user")),
-                    orders = OrderInfo.listFromJson(json.optJSONArray("orders"))
+                    orders = OrderInfo.listFromJson(json.optJSONArray("orders")),
+                    devices = DeviceInfo.listFromJson(json.optJSONArray("devices"))
                 )
                 // Optional future field: server list for country picker.
                 Servers.updateFromJson(json.optJSONArray("servers"))
                 main.post { onOk(result, json.toString()) }
             } catch (e: Exception) {
                 val code = (e as? ApiException)?.httpCode ?: 0
-                main.post { onErr(friendly(e), code) }
+                val errorCode = (e as? ApiException)?.errorCode ?: ""
+                main.post { onErr(friendly(e), code, errorCode) }
             }
         }
     }
@@ -88,7 +108,8 @@ object ApiClient {
             Servers.updateFromJson(json.optJSONArray("servers"))
             MeResult(
                 user = UserInfo.fromJson(json.optJSONObject("user")),
-                orders = OrderInfo.listFromJson(json.optJSONArray("orders"))
+                orders = OrderInfo.listFromJson(json.optJSONArray("orders")),
+                devices = DeviceInfo.listFromJson(json.optJSONArray("devices"))
             )
         } catch (e: Exception) {
             null
@@ -136,11 +157,26 @@ object ApiClient {
             else -> true // no flag: presence of payload counts as success
         }
         if (!ok) {
-            val msg = json.optString("error")
-                .ifBlank { json.optString("message") }
-                .ifBlank { "সার্ভার অনুরোধটি গ্রহণ করেনি।" }
-            throw ApiException(msg)
+            throw apiError(json, 0, "সার্ভার অনুরোধটি গ্রহণ করেনি।")
         }
+    }
+
+    /**
+     * Build an ApiException from an error payload. The machine-readable
+     * "error" code is kept separately; the human message prefers the
+     * server's message fields, except signed_in_elsewhere which always
+     * shows our honest English+Bangla line (server sends message_bn too).
+     */
+    private fun apiError(json: JSONObject, httpCode: Int, fallback: String): ApiException {
+        val errorCode = json.optString("error").trim()
+        if (errorCode == ERROR_SIGNED_IN_ELSEWHERE) {
+            return ApiException(MSG_SIGNED_IN_ELSEWHERE, httpCode, errorCode)
+        }
+        val msg = json.optString("message_bn")
+            .ifBlank { json.optString("message") }
+            .ifBlank { errorCode }
+            .ifBlank { fallback }
+        return ApiException(msg, httpCode, errorCode)
     }
 
     private fun friendly(e: Exception): String = when (e) {
@@ -203,16 +239,10 @@ object ApiClient {
                 )
             }
             if (code == 401 || code == 403) {
-                val msg = json.optString("error")
-                    .ifBlank { json.optString("message") }
-                    .ifBlank { "লগইন মেয়াদ শেষ, আবার লগইন করুন।" }
-                throw ApiException(msg, code)
+                throw apiError(json, code, "লগইন মেয়াদ শেষ, আবার লগইন করুন।")
             }
             if (code !in 200..299) {
-                val msg = json.optString("error")
-                    .ifBlank { json.optString("message") }
-                    .ifBlank { "সার্ভারে সমস্যা হয়েছে (HTTP $code)।" }
-                throw ApiException(msg, code)
+                throw apiError(json, code, "সার্ভারে সমস্যা হয়েছে (HTTP $code)।")
             }
             return json
         } finally {

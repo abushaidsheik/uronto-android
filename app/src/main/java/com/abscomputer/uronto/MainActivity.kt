@@ -214,8 +214,15 @@ class MainActivity : AppCompatActivity() {
                 renderMe()
                 renderServers()
             },
-            onErr = { message, httpCode ->
-                if (httpCode == 401 || httpCode == 403) {
+            onErr = { message, httpCode, errorCode ->
+                if (errorCode == ApiClient.ERROR_SIGNED_IN_ELSEWHERE) {
+                    // Device limit: this phone's token was revoked by a
+                    // newer sign-in. Stop the VPN, drop the token and say
+                    // so honestly on the login screen.
+                    VpnController.disconnect(this)
+                    session.clear()
+                    goLogin(message)
+                } else if (httpCode == 401 || httpCode == 403) {
                     session.clear()
                     toast("লগইন মেয়াদ শেষ, আবার লগইন করুন।")
                     goLogin()
@@ -269,6 +276,26 @@ class MainActivity : AppCompatActivity() {
         val accountMeta = listOf(user.phone, user.email, user.identifier)
             .filter { it.isNotBlank() }.distinct().joinToString(" · ")
         findViewById<TextView>(R.id.textAccountMeta).text = accountMeta
+
+        // Signed-in devices (optional me.devices; hidden when absent).
+        val devicesView = findViewById<TextView>(R.id.textAccountDevices)
+        if (result.devices.isEmpty()) {
+            devicesView.visibility = View.GONE
+        } else {
+            devicesView.visibility = View.VISIBLE
+            devicesView.text = buildString {
+                append("Devices · ডিভাইস (1 mobile + 1 computer + 1 browser)")
+                result.devices.forEach { device ->
+                    append("\n• ")
+                    append(device.typeLabel)
+                    if (device.name.isNotBlank()) append(" — ").append(device.name)
+                    if (device.isCurrent) append(" (This device · এই ডিভাইস)")
+                    if (device.lastSeen.isNotBlank()) {
+                        append("\n   Last seen · শেষ দেখা: ").append(device.lastSeen)
+                    }
+                }
+            }
+        }
 
         textServerName.text = Servers.selected().displayName
     }
@@ -541,8 +568,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     // --------------------------------------------------------------- helpers
-    private fun goLogin() {
-        startActivity(Intent(this, LoginActivity::class.java))
+    private fun goLogin(message: String? = null) {
+        val intent = Intent(this, LoginActivity::class.java)
+        if (!message.isNullOrBlank()) {
+            intent.putExtra(LoginActivity.EXTRA_LOGIN_MESSAGE, message)
+        }
+        startActivity(intent)
         finish()
     }
 
