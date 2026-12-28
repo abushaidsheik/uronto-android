@@ -32,6 +32,13 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
+                    <ImageView
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        android:layout_marginEnd="12dp"
+                        android:contentDescription="Uronto VPN"
+                        android:src="@drawable/ic_logo" />
+
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -90,7 +97,7 @@
                         android:background="@drawable/bg_btn_primary"
                         android:paddingStart="18dp"
                         android:paddingEnd="18dp"
-                        android:text="আপডেট"
+                        android:text="Update · আপডেট"
                         android:textAllCaps="false"
                         android:textColor="@color/white"
                         android:textSize="13sp" />
@@ -116,7 +123,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="সার্ভার"
+                            android:text="Server · সার্ভার"
                             android:textColor="@color/text_muted"
                             android:textSize="12sp" />
 
@@ -125,7 +132,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
-                            android:text="বাংলাদেশ · ঢাকা"
+                            android:text="Dhaka, Bangladesh · ঢাকা"
                             android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold" />
@@ -134,24 +141,24 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="বদলান ›"
+                        android:text="Change · বদলান ›"
                         android:textColor="@color/accent_sky"
                         android:textSize="13sp" />
                 </LinearLayout>
 
                 <!-- Big connect ring -->
                 <FrameLayout
-                    android:layout_width="210dp"
-                    android:layout_height="210dp"
+                    android:layout_width="196dp"
+                    android:layout_height="196dp"
                     android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="30dp">
+                    android:layout_marginTop="18dp">
 
                     <Button
                         android:id="@+id/btnConnect"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:background="@drawable/bg_ring_off"
-                        android:text="চালু করুন"
+                        android:text="Connect\nচালু করুন"
                         android:textAllCaps="false"
                         android:textColor="@color/text_primary"
                         android:textSize="20sp"
@@ -164,7 +171,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:gravity="center"
-                    android:text="সংযোগ বন্ধ আছে"
+                    android:text="Disconnected · সংযোগ বন্ধ আছে"
                     android:textColor="@color/text_muted"
                     android:textSize="14sp" />
 
@@ -181,7 +188,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
+                    android:layout_marginTop="16dp"
                     android:background="@drawable/bg_card"
                     android:orientation="vertical"
                     android:padding="18dp">
@@ -189,7 +196,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="আমার প্যাকেজ"
+                        android:text="My Package · আমার প্যাকেজ"
                         android:textColor="@color/text_muted"
                         android:textSize="12sp" />
 
@@ -198,7 +205,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="লোড হচ্ছে…"
+                        android:text="Loading… · লোড হচ্ছে…"
                         android:textColor="@color/text_primary"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -232,7 +239,7 @@
                             android:layout_marginEnd="8dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_btn_primary"
-                            android:text="রিনিউ করুন"
+                            android:text="Renew · রিনিউ"
                             android:textAllCaps="false"
                             android:textColor="@color/white"
                             android:textSize="14sp"
@@ -245,7 +252,7 @@
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_btn_ghost"
-                            android:text="রিফ্রেশ"
+                            android:text="Refresh · রিফ্রেশ"
                             android:textAllCaps="false"
                             android:textColor="@color/text_soft"
                             android:textSize="14sp" />
@@ -258,7 +265,7 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="16dp"
                     android:background="@drawable/bg_btn_ghost"
-                    android:text="প্রথম সেটআপ গাইড (Private DNS)"
+                    android:text="Setup Guide · সেটআপ গাইড (Private DNS)"
                     android:textAllCaps="false"
                     android:textColor="@color/text_soft"
                     android:textSize="14sp" />
@@ -269,7 +276,7 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_btn_ghost"
-                    android:text="WhatsApp সাপোর্ট"
+                    android:text="WhatsApp Support · সাপোর্ট"
                     android:textAllCaps="false"
                     android:textColor="@color/accent_green"
                     android:textSize="14sp" />
@@ -292,7 +299,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="সার্ভার বেছে নিন"
+                    android:text="Choose Server · সার্ভার বেছে নিন"
                     android:textColor="@color/text_primary"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -330,7 +337,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="প্যাকেজ"
+                    android:text="Packages · প্যাকেজ"
                     android:textColor="@color/text_primary"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -386,7 +393,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="প্রথম সেটআপ"
+                    android:text="First Setup · প্রথম সেটআপ"
                     android:textColor="@color/text_primary"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -411,7 +418,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="আপনার hostname"
+                        android:text="Your hostname · আপনার hostname"
                         android:textColor="@color/text_muted"
                         android:textSize="12sp" />
 
@@ -432,7 +439,7 @@
                         android:layout_height="50dp"
                         android:layout_marginTop="14dp"
                         android:background="@drawable/bg_btn_primary"
-                        android:text="hostname কপি করুন"
+                        android:text="Copy hostname · কপি করুন"
                         android:textAllCaps="false"
                         android:textColor="@color/white"
                         android:textSize="14sp"
@@ -445,7 +452,7 @@
                     android:layout_height="54dp"
                     android:layout_marginTop="16dp"
                     android:background="@drawable/bg_btn_primary"
-                    android:text="Private DNS সেটিংস খুলুন"
+                    android:text="Open Private DNS Settings · সেটিংস খুলুন"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
                     android:textSize="15sp"
@@ -457,7 +464,7 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_btn_ghost"
-                    android:text="হয়ে গেছে, হোমে ফিরুন"
+                    android:text="Done, back to Home · হোমে ফিরুন"
                     android:textAllCaps="false"
                     android:textColor="@color/text_soft"
                     android:textSize="14sp" />
@@ -480,7 +487,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="অ্যাকাউন্ট"
+                    android:text="Account · অ্যাকাউন্ট"
                     android:textColor="@color/text_primary"
                     android:textSize="20sp"
                     android:textStyle="bold" />
@@ -515,7 +522,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
-                    android:text="থিম (ডিজাইন)"
+                    android:text="Theme · থিম (ডিজাইন)"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -532,7 +539,7 @@
                         android:layout_height="48dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_btn_ghost"
-                        android:text="সিস্টেম"
+                        android:text="System · সিস্টেম"
                         android:textAllCaps="false"
                         android:textColor="@color/text_soft"
                         android:textSize="13sp" />
@@ -544,7 +551,7 @@
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_btn_ghost"
-                        android:text="ডার্ক"
+                        android:text="Dark · ডার্ক"
                         android:textAllCaps="false"
                         android:textColor="@color/text_soft"
                         android:textSize="13sp" />
@@ -556,7 +563,7 @@
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_btn_ghost"
-                        android:text="হালকা"
+                        android:text="Light · হালকা"
                         android:textAllCaps="false"
                         android:textColor="@color/text_soft"
                         android:textSize="13sp" />
@@ -568,7 +575,7 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="16dp"
                     android:background="@drawable/bg_btn_ghost"
-                    android:text="প্রথম সেটআপ গাইড"
+                    android:text="Setup Guide · সেটআপ গাইড"
                     android:textAllCaps="false"
                     android:textColor="@color/text_soft"
                     android:textSize="14sp" />
@@ -579,7 +586,7 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_btn_ghost"
-                    android:text="প্যাকেজ রিনিউ / কিনুন"
+                    android:text="Renew / Buy Package · রিনিউ"
                     android:textAllCaps="false"
                     android:textColor="@color/text_soft"
                     android:textSize="14sp" />
@@ -590,7 +597,7 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_btn_ghost"
-                    android:text="WhatsApp সাপোর্ট"
+                    android:text="WhatsApp Support · সাপোর্ট"
                     android:textAllCaps="false"
                     android:textColor="@color/accent_green"
                     android:textSize="14sp" />
@@ -601,7 +608,7 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_btn_ghost"
-                    android:text="আপডেট আছে কিনা দেখুন"
+                    android:text="Check for Update · আপডেট দেখুন"
                     android:textAllCaps="false"
                     android:textColor="@color/text_soft"
                     android:textSize="14sp" />
@@ -612,7 +619,7 @@
                     android:layout_height="52dp"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_btn_ghost"
-                    android:text="লগআউট"
+                    android:text="Logout · লগআউট"
                     android:textAllCaps="false"
                     android:textColor="@color/accent_red"
                     android:textSize="14sp" />
@@ -651,10 +658,10 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="?android:attr/selectableItemBackground"
-            android:text="হোম"
+            android:text="Home\nহোম"
             android:textAllCaps="false"
             android:textColor="@color/accent_green"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
 
         <Button
             android:id="@+id/navServers"
@@ -662,10 +669,10 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="?android:attr/selectableItemBackground"
-            android:text="সার্ভার"
+            android:text="Server\nসার্ভার"
             android:textAllCaps="false"
             android:textColor="@color/text_muted"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
 
         <Button
             android:id="@+id/navPackages"
@@ -673,10 +680,10 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="?android:attr/selectableItemBackground"
-            android:text="প্যাকেজ"
+            android:text="Packages\nপ্যাকেজ"
             android:textAllCaps="false"
             android:textColor="@color/text_muted"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
 
         <Button
             android:id="@+id/navAccount"
@@ -684,10 +691,10 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="?android:attr/selectableItemBackground"
-            android:text="অ্যাকাউন্ট"
+            android:text="Account\nঅ্যাকাউন্ট"
             android:textAllCaps="false"
             android:textColor="@color/text_muted"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
 </LinearLayout>

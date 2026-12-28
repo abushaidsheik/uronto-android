@@ -11,8 +11,8 @@ android {
         applicationId = "com.abscomputer.uronto"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
     }
 
     // v0.1: release build is signed with the debug key so CI produces an

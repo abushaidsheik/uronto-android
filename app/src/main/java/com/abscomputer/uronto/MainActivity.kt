@@ -220,7 +220,7 @@ class MainActivity : AppCompatActivity() {
                     toast("লগইন মেয়াদ শেষ, আবার লগইন করুন।")
                     goLogin()
                 } else if (me == null) {
-                    textPackageName.text = "তথ্য লোড হয়নি"
+                    textPackageName.text = "Could not load · তথ্য লোড হয়নি"
                     textPackageMeta.text = message
                 }
             }
@@ -239,7 +239,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (order == null) {
-            textPackageName.text = "কোনো প্যাকেজ নেই"
+            textPackageName.text = "No package · কোনো প্যাকেজ নেই"
             textPackageMeta.text = "প্যাকেজ কিনলে এখানে মেয়াদ দেখা যাবে।"
             textHostname.text = ""
         } else {
@@ -425,25 +425,25 @@ class MainActivity : AppCompatActivity() {
         when (VpnController.state) {
             VpnController.State.UP -> {
                 btnConnect.setBackgroundResource(R.drawable.bg_ring_on)
-                btnConnect.text = "বন্ধ করুন"
-                textStatus.text = "সংযোগ চালু আছে · ${Servers.selected().displayName}"
+                btnConnect.text = "Connected\nবন্ধ করতে চাপুন"
+                textStatus.text = "Connected · সংযোগ চালু আছে · ${Servers.selected().displayName}"
                 textStatus.setTextColor(ContextCompat.getColor(this, R.color.accent_green))
             }
             VpnController.State.CONNECTING -> {
                 btnConnect.setBackgroundResource(R.drawable.bg_ring_off)
-                btnConnect.text = "চালু হচ্ছে…"
-                textStatus.text = "সংযোগ হচ্ছে, একটু অপেক্ষা করুন…"
+                btnConnect.text = "Connecting…\nসংযোগ হচ্ছে…"
+                textStatus.text = "Connecting… · সংযোগ হচ্ছে, অপেক্ষা করুন…"
                 textStatus.setTextColor(ContextCompat.getColor(this, R.color.accent_amber))
             }
             VpnController.State.DISCONNECTING -> {
-                btnConnect.text = "বন্ধ হচ্ছে…"
-                textStatus.text = "সংযোগ বন্ধ হচ্ছে…"
+                btnConnect.text = "Disconnecting…\nবন্ধ হচ্ছে…"
+                textStatus.text = "Disconnecting… · সংযোগ বন্ধ হচ্ছে…"
                 textStatus.setTextColor(ContextCompat.getColor(this, R.color.accent_amber))
             }
             VpnController.State.DOWN -> {
                 btnConnect.setBackgroundResource(R.drawable.bg_ring_off)
-                btnConnect.text = "চালু করুন"
-                textStatus.text = "সংযোগ বন্ধ আছে"
+                btnConnect.text = "Connect\nচালু করুন"
+                textStatus.text = "Disconnected · সংযোগ বন্ধ আছে"
                 textStatus.setTextColor(ContextCompat.getColor(this, R.color.text_muted))
             }
         }

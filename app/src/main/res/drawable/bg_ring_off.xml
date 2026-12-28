@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
+    <item android:left="0dp" android:top="0dp" android:right="0dp" android:bottom="0dp">
+        <shape android:shape="oval">
+            <solid android:color="#2206B6D4" />
+        </shape>
+    </item>
+    <item android:left="10dp" android:top="10dp" android:right="10dp" android:bottom="10dp">
         <shape android:shape="oval">
             <solid android:color="@color/ring_off_bg" />
-            <stroke android:width="3dp" android:color="@color/stroke" />
+            <stroke android:width="6dp" android:color="#06B6D4" />
         </shape>
     </item>
 </layer-list>
