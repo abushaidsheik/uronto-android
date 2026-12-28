@@ -49,7 +49,10 @@ data class OrderInfo(
 
     companion object {
         fun fromJson(o: JSONObject): OrderInfo = OrderInfo(
-            packageName = o.optString("package_name").ifBlank { o.optString("package") },
+            packageName = o.optString("package_name_bn")
+                .ifBlank { o.optString("package_name") }
+                .ifBlank { o.optString("package_name_en") }
+                .ifBlank { o.optString("package") },
             status = o.optString("status"),
             expiresAt = o.optString("expires_at").ifBlank { o.optString("expiry") },
             daysLeft = when {
@@ -58,7 +61,11 @@ data class OrderInfo(
                 else -> null
             },
             hostname = o.optString("hostname").trim(),
-            profile = o.optString("profile")
+            // API sends the profile as profile_conf (v0.1.154+); the app
+            // read only "profile" until v0.1.4, so Connect wrongly said
+            // "no VPN profile" on Combo packages. Old tokens work too:
+            // the API maps unknown/android tokens to the android profile.
+            profile = o.optString("profile_conf").ifBlank { o.optString("profile") }
         )
 
         fun listFromJson(arr: JSONArray?): List<OrderInfo> {
@@ -236,7 +243,11 @@ data class MeResult(
     val orders: List<OrderInfo>,
     val devices: List<DeviceInfo> = emptyList()
 ) {
-    /** The order the home screen should drive: first active, else first. */
+    /** The order the home screen should drive: active with a VPN
+     *  profile first (a customer may hold an older Smart DNS order
+     *  beside a Combo), then any active, else first. */
     val currentOrder: OrderInfo?
-        get() = orders.firstOrNull { it.isActive } ?: orders.firstOrNull()
+        get() = orders.firstOrNull { it.isActive && it.hasVpnProfile }
+            ?: orders.firstOrNull { it.isActive }
+            ?: orders.firstOrNull()
 }

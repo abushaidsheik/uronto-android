@@ -97,17 +97,21 @@ uronto-android/
 - `./gradlew assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`
 - `./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk`
 
-## Signing (গুরুত্বপূর্ণ নোট)
+## Signing (স্থায়ী key — v0.1.4 থেকে)
 
-v0.1-এ release APK **debug key** দিয়ে সাইন হয়, যাতে CI থেকে সরাসরি
-ইনস্টলযোগ্য APK পাওয়া যায়। পাবলিক রিলিজের আগে:
+আগে CI প্রতিবার নতুন debug key দিয়ে সাইন করত, তাই নতুন version
+পুরনোটার উপর বসত না ("The app wasn't installed")। এখন স্থায়ী
+release keystore GitHub Secrets-এ থাকে, CI সেটা decode করে সাইন করে —
+প্রতিটা release-এর signature একই, update সরাসরি বসে।
 
-1. আসল keystore বানাতে হবে (মালিকের কাছে ব্যাকআপসহ)।
-2. GitHub Secrets-এ keystore + পাসওয়ার্ড রাখতে হবে।
-3. `app/build.gradle.kts`-এর release `signingConfig` বদলাতে হবে।
+একবারের সেটআপ (মালিক): repo Settings → Secrets and variables →
+Actions-এ ৪টা secret বসাতে হবে — `URONTO_KEYSTORE_B64`,
+`URONTO_KEYSTORE_PASSWORD`, `URONTO_KEY_ALIAS`, `URONTO_KEY_PASSWORD`
+(মানগুলো মালিকের কাছে গোপন ফাইলে আছে, repo-তে নেই)।
 
-খেয়াল রাখতে হবে: key বদলালে পুরনো ইনস্টলের উপর আপডেট বসবে না —
-তাই কাস্টমারদের দেওয়ার আগেই আসল key ঠিক করা ভালো।
+খেয়াল: এই key হারালে বা বদলালে পুরনো ইনস্টলের উপর আপডেট বসবে না —
+keystore-এর ব্যাকআপ মালিকের কাছে নিরাপদে রাখতে হবে। Secret না থাকলে
+CI সতর্কবার্তা দিয়ে debug key-তে ফিরে যায় (শুধু লোকাল টেস্টের জন্য)।
 
 ## মালিকের ঠিক করে দেওয়ার জিনিস
 

@@ -11,17 +11,30 @@ android {
         applicationId = "com.abscomputer.uronto"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "0.1.3"
+        versionCode = 5
+        versionName = "0.1.4"
     }
 
-    // v0.1: release build is signed with the debug key so CI produces an
-    // installable APK immediately. Before public release, create a real
-    // keystore, store it in GitHub Secrets and switch signingConfig here.
+    // Permanent release signing (v0.1.4): the keystore lives in GitHub
+    // Secrets (URONTO_KEYSTORE_B64 etc.), CI decodes it to a file and
+    // passes its path + passwords via env. Every release then carries
+    // the SAME signature, so updates install over the old version.
+    // (Before this, CI signed with a fresh debug key per runner, so
+    // Android refused updates: "The app wasn't installed".)
+    // Without the env (local build) it falls back to the debug key.
     // See README-BN.md ("Signing").
+    val releaseKeystore = System.getenv("URONTO_KEYSTORE_FILE")
     signingConfigs {
         getByName("debug") {
             // default debug keystore
+        }
+        if (!releaseKeystore.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("URONTO_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("URONTO_KEY_ALIAS") ?: "uronto"
+                keyPassword = System.getenv("URONTO_KEY_PASSWORD")
+            }
         }
     }
 
@@ -29,7 +42,10 @@ android {
         release {
             isMinifyEnabled = false
             isShrinkResources = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (!releaseKeystore.isNullOrBlank())
+                signingConfigs.getByName("release")
+            else
+                signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
