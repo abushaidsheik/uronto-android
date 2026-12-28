@@ -370,7 +370,8 @@ class MainActivity : AppCompatActivity() {
                     row.findViewById<TextView>(R.id.textPkgPrice).text = pkg.displayPrice
                     val meta = listOfNotNull(
                         pkg.days?.let { "$it দিন" },
-                        pkg.type.takeIf { it.isNotBlank() }
+                        pkg.type.takeIf { it.isNotBlank() },
+                        pkg.tierLabel.takeIf { it.isNotBlank() }
                     ).joinToString(" · ")
                     row.findViewById<TextView>(R.id.textPkgMeta).text = meta
                     row.findViewById<TextView>(R.id.textPkgFeatures).text =

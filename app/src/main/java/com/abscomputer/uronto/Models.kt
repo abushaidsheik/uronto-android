@@ -80,7 +80,9 @@ data class PackageInfo(
     val price: String = "",
     val offerPrice: String = "",
     val badge: String = "",
-    val features: List<String> = emptyList()
+    val features: List<String> = emptyList(),
+    /** Device tier label (Mobile / Mobile+Computer / +Extension), if sent. */
+    val tierLabel: String = ""
 ) {
     val displayName: String
         get() = nameBn.ifBlank { nameEn }.ifBlank { "প্যাকেজ" }
@@ -111,8 +113,67 @@ data class PackageInfo(
                 price = o.optString("price"),
                 offerPrice = o.optString("offer_price"),
                 badge = o.optString("badge"),
-                features = feats
+                features = feats,
+                tierLabel = tierLabelFromJson(o)
             )
+        }
+
+        /**
+         * Package device tier, read defensively: a ready-made label
+         * (tier / tier_name / device_tier / …) wins; otherwise derive it
+         * from allowed_devices / device_types or includes_* flags.
+         * Empty when the server sends nothing — nothing is invented.
+         */
+        private fun tierLabelFromJson(o: JSONObject): String {
+            for (key in listOf(
+                "tier_name", "device_tier_name", "tier_label", "devices_label",
+                "device_label", "tier", "device_tier", "plan_tier"
+            )) {
+                val v = o.optString(key).trim()
+                if (v.isNotBlank()) return v
+            }
+            val kinds = HashSet<String>()
+            for (key in listOf("allowed_devices", "device_types", "devices", "allowed_device_types")) {
+                val arr = o.optJSONArray(key) ?: continue
+                for (i in 0 until arr.length()) {
+                    val item = arr.opt(i)
+                    val raw = when (item) {
+                        is JSONObject -> item.optString("device_type")
+                            .ifBlank { item.optString("type") }
+                        else -> item?.toString().orEmpty()
+                    }.lowercase()
+                    when (raw) {
+                        "android", "mobile", "phone" -> kinds.add("mobile")
+                        "desktop", "windows", "computer", "pc" -> kinds.add("computer")
+                        "extension", "browser" -> kinds.add("extension")
+                    }
+                }
+            }
+            if (o.optBoolean("includes_mobile", false) ||
+                o.optBoolean("allow_mobile", false) ||
+                o.optBoolean("mobile", false)
+            ) kinds.add("mobile")
+            if (o.optBoolean("includes_computer", false) ||
+                o.optBoolean("includes_desktop", false) ||
+                o.optBoolean("allow_desktop", false) ||
+                o.optBoolean("desktop", false)
+            ) kinds.add("computer")
+            if (o.optBoolean("includes_extension", false) ||
+                o.optBoolean("includes_browser", false) ||
+                o.optBoolean("allow_extension", false) ||
+                o.optBoolean("extension", false)
+            ) kinds.add("extension")
+            return when {
+                kinds.isEmpty() -> ""
+                kinds == setOf("mobile") -> "Mobile · মোবাইল"
+                kinds == setOf("mobile", "computer") ->
+                    "Mobile + Computer · মোবাইল + কম্পিউটার"
+                kinds.containsAll(setOf("mobile", "computer", "extension")) ->
+                    "Mobile + Computer + Extension · মোবাইল + কম্পিউটার + এক্সটেনশন"
+                else -> listOf("mobile", "computer", "extension")
+                    .filter { kinds.contains(it) }
+                    .joinToString(" + ") { it.replaceFirstChar { c -> c.uppercase() } }
+            }
         }
 
         fun listFromJson(arr: JSONArray?): List<PackageInfo> {

@@ -42,6 +42,7 @@ object ApiClient {
     ) : Exception(message)
 
     const val ERROR_SIGNED_IN_ELSEWHERE = "signed_in_elsewhere"
+    const val ERROR_DEVICE_NOT_IN_PACKAGE = "device_not_in_package"
     const val MSG_SIGNED_IN_ELSEWHERE =
         "Signed in on another device — please sign in again. · " +
             "অন্য ডিভাইসে লগইন হয়েছে — আবার লগইন করুন।"
@@ -171,6 +172,17 @@ object ApiClient {
         val errorCode = json.optString("error").trim()
         if (errorCode == ERROR_SIGNED_IN_ELSEWHERE) {
             return ApiException(MSG_SIGNED_IN_ELSEWHERE, httpCode, errorCode)
+        }
+        if (errorCode == ERROR_DEVICE_NOT_IN_PACKAGE) {
+            // Package tiers: Mobile / Mobile+Computer /
+            // Mobile+Computer+Extension. Login from a device outside
+            // the tier is refused (403) — show it honestly, no login.
+            val bn = json.optString("message_bn").trim()
+                .ifBlank { "আপনার প্যাকেজে এই ডিভাইস নেই — প্যাকেজ আপগ্রেড করুন।" }
+            return ApiException(
+                "This device is not included in your package — please upgrade your package. · $bn",
+                httpCode, errorCode
+            )
         }
         val msg = json.optString("message_bn")
             .ifBlank { json.optString("message") }
