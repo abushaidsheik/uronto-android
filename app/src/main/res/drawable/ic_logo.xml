@@ -1,41 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Uronto VPN logo: bright gradient rounded square + bold white U Mark. -->
+<!-- Deep navy premium background with teal glow -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
     <path android:pathData="M14,4 h80 a10,10 0 0 1 10,10 v80 a10,10 0 0 1 -10,10 h-80 a10,10 0 0 1 -10,-10 v-80 a10,10 0 0 1 10,-10 z">
         <aapt:attr name="android:fillColor">
-            <gradient
-                android:startX="4"
-                android:startY="104"
-                android:endX="104"
-                android:endY="4"
-                android:type="linear">
-                <item android:offset="0" android:color="#2563EB" />
-                <item android:offset="0.55" android:color="#06B6D4" />
-                <item android:offset="1" android:color="#10B981" />
+            <gradient android:startX="0" android:startY="108" android:endX="108" android:endY="0" android:type="linear">
+                <item android:offset="0" android:color="#050D1F"/>
+                <item android:offset="0.55" android:color="#0A2340"/>
+                <item android:offset="1" android:color="#073B3A"/>
             </gradient>
         </aapt:attr>
     </path>
-    <group
-        android:scaleX="0.92"
-        android:scaleY="0.92"
-        android:translateX="4"
-        android:translateY="4">
-        <path
-            android:pathData="M24,25 V56 Q24,82 50,82 Q76,82 76,56 V29"
-            android:strokeWidth="19"
-            android:strokeLineCap="round"
-            android:strokeColor="#FFFFFF"
-            android:fillColor="#00000000" />
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M76,33 Q86,19 94,15 Q88,29 81,39 Z" />
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M24,7 a6,6 0 1,0 0.001,0 Z" />
-    </group>
+    <path android:fillColor="#06B6D4" android:fillAlpha="0.28"
+        android:pathData="M84,6 a34,34 0 1,0 0.001,0 Z"/>
+    <path android:fillColor="#2563EB" android:fillAlpha="0.30"
+        android:pathData="M16,102 a30,30 0 1,0 0.001,0 Z"/>
+    <path android:fillColor="#10B981" android:fillAlpha="0.18"
+        android:pathData="M96,96 a22,22 0 1,0 0.001,0 Z"/>
+    <!-- soft shadow -->
+    <path android:pathData="M31,31 V57 Q31,82 54,82 Q77,82 77,57 V34"
+        android:strokeWidth="21" android:strokeLineCap="round"
+        android:strokeColor="#33000000" android:fillColor="#00000000"
+        android:strokeAlpha="0.35"/>
+    <!-- main U -->
+    <path android:pathData="M30,29 V56 Q30,80 54,80 Q78,80 78,56 V32"
+        android:strokeWidth="20" android:strokeLineCap="round" android:fillColor="#00000000">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:startX="30" android:startY="84" android:endX="80" android:endY="24" android:type="linear">
+                <item android:offset="0" android:color="#38BDF8"/>
+                <item android:offset="0.55" android:color="#22D3EE"/>
+                <item android:offset="1" android:color="#34D399"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- wing -->
+    <path android:fillColor="#34D399"
+        android:pathData="M78,36 Q88,20 97,15 Q92,31 84,42 Z"/>
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.9"
+        android:pathData="M80,35 Q88,24 93,20 Q89,31 84,39 Z"/>
+    <!-- dot -->
+    <path android:fillColor="#FACC15"
+        android:pathData="M30,14 a6.5,6.5 0 1,0 0.001,0 Z"/>
 </vector>

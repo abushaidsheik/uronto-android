@@ -80,6 +80,7 @@ data class OrderInfo(
 }
 
 data class PackageInfo(
+    val slug: String = "",
     val nameBn: String = "",
     val nameEn: String = "",
     val type: String = "",
@@ -87,109 +88,114 @@ data class PackageInfo(
     val price: String = "",
     val offerPrice: String = "",
     val badge: String = "",
+    val desc: String = "",
     val features: List<String> = emptyList(),
-    /** Device tier label (Mobile / Mobile+Computer / +Extension), if sent. */
-    val tierLabel: String = ""
+    val tierLabel: String = "",
+    val durationLabel: String = ""
 ) {
-    val displayName: String
-        get() = nameBn.ifBlank { nameEn }.ifBlank { "প্যাকেজ" }
-
-    val displayPrice: String
-        get() {
-            val p = offerPrice.ifBlank { price }
-            return if (p.isBlank()) "" else "৳$p"
+    val displayName: String get() = nameBn.ifBlank { nameEn }.ifBlank { "প্যাকেজ" }
+    val displayPrice: String get() {
+        val p = offerPrice.ifBlank { price }
+        return when {
+            p.isBlank() -> ""
+            p == "0" -> "ফ্রি · Free"
+            else -> "৳$p"
         }
+    }
+    /** Group heading on the Packages screen. */
+    val groupLabel: String get() = when (type.lowercase()) {
+        "smart", "dns", "dns_only" -> "DNS Only — শুধু bKash (VPN নয়)"
+        "vpn", "vpn_only" -> "VPN Only — IVAC / Nagad / TallyPay (Smart DNS ছাড়া)"
+        "combo" -> "Combo — সব একসাথে (bKash + Nagad + IVAC)"
+        else -> "প্যাকেজ · Packages"
+    }
+    val groupRank: Int get() = when (type.lowercase()) {
+        "smart", "dns", "dns_only" -> 0
+        "vpn", "vpn_only" -> 1
+        "combo" -> 2
+        else -> 3
+    }
+    /** Website order page for exactly this package. */
+    val orderUrl: String get() =
+        if (slug.isBlank()) AppConfig.PRODUCT_URL
+        else AppConfig.PRODUCT_URL + "?package=" + slug + "#order"
 
     companion object {
         fun fromJson(o: JSONObject): PackageInfo {
-            val feats = ArrayList<String>()
-            val raw = o.opt("features")
-            when (raw) {
-                is JSONArray -> for (i in 0 until raw.length()) {
-                    raw.optString(i).takeIf { it.isNotBlank() }?.let { feats.add(it) }
-                }
-                is String -> raw.split("\n", ",")
-                    .map { it.trim() }.filter { it.isNotEmpty() }
-                    .forEach { feats.add(it) }
+            fun str(vararg keys: String): String {
+                for (k in keys) { val v = o.optString(k).trim(); if (v.isNotBlank() && v != "null") return v }
+                return ""
             }
+            fun num(vararg keys: String): String {
+                for (k in keys) if (o.has(k) && !o.isNull(k)) {
+                    val v = o.optString(k).trim().removeSuffix(".00")
+                    if (v.isNotBlank()) return v
+                }
+                return ""
+            }
+            val feats = ArrayList<String>()
+            for (key in listOf("features_bn", "features", "features_en")) {
+                val raw = o.opt(key) ?: continue
+                when (raw) {
+                    is JSONArray -> for (i in 0 until raw.length())
+                        raw.optString(i).takeIf { it.isNotBlank() }?.let { feats.add(it) }
+                    is String -> raw.split("\n", ",").map { it.trim() }
+                        .filter { it.isNotEmpty() }.forEach { feats.add(it) }
+                }
+                if (feats.isNotEmpty()) break
+            }
+            val days = num("days").toIntOrNull()
+            val scope = str("device_scope", "scope")
             return PackageInfo(
-                nameBn = o.optString("name_bn"),
-                nameEn = o.optString("name_en").ifBlank { o.optString("name") },
-                type = o.optString("type"),
-                days = o.optString("days").toIntOrNull(),
-                price = o.optString("price"),
-                offerPrice = o.optString("offer_price"),
-                badge = o.optString("badge"),
+                slug = str("slug"),
+                nameBn = str("name_bn"),
+                nameEn = str("name_en", "name"),
+                type = str("type"),
+                days = days,
+                price = num("price_bdt", "price"),
+                offerPrice = num("final_price_bdt", "offer_price_bdt", "offer_price"),
+                badge = str("badge_bn", "badge", "badge_en"),
+                desc = str("desc_bn", "desc", "desc_en", "description_bn"),
                 features = feats,
-                tierLabel = tierLabelFromJson(o)
+                tierLabel = scopeLabel(scope).ifBlank { tierLabelFromJson(o) },
+                durationLabel = durationLabel(str("duration_bn", "duration"), days, slug = str("slug"))
             )
         }
 
-        /**
-         * Package device tier, read defensively: a ready-made label
-         * (tier / tier_name / device_tier / …) wins; otherwise derive it
-         * from allowed_devices / device_types or includes_* flags.
-         * Empty when the server sends nothing — nothing is invented.
-         */
+        private fun durationLabel(server: String, days: Int?, slug: String): String {
+            if (slug.contains("trial")) return "৩০ মিনিট · 30 minutes"
+            return when (days) {
+                30, 31 -> "১ মাস · 1 month"
+                90, 91 -> "৩ মাস · 3 months"
+                180, 182, 183 -> "৬ মাস · 6 months"
+                365, 366 -> "১২ মাস · 12 months"
+                else -> server.ifBlank { days?.let { "$it দিন" } ?: "" }
+            }
+        }
+
+        private fun scopeLabel(scope: String): String = when (scope.lowercase()) {
+            "mobile" -> "শুধু মোবাইল · Mobile only"
+            "computer" -> "শুধু কম্পিউটার · Computer only"
+            "extension" -> "শুধু এক্সটেনশন · Extension only"
+            "mobile_computer" -> "মোবাইল + কম্পিউটার"
+            "mobile_extension" -> "মোবাইল + এক্সটেনশন"
+            "computer_extension" -> "কম্পিউটার + এক্সটেনশন"
+            "all" -> "মোবাইল + কম্পিউটার + এক্সটেনশন"
+            else -> ""
+        }
+
         private fun tierLabelFromJson(o: JSONObject): String {
-            for (key in listOf(
-                "tier_name", "device_tier_name", "tier_label", "devices_label",
-                "device_label", "tier", "device_tier", "plan_tier"
-            )) {
-                val v = o.optString(key).trim()
-                if (v.isNotBlank()) return v
+            for (key in listOf("tier_name","device_tier_name","tier_label","devices_label","device_label","tier","device_tier","plan_tier")) {
+                val v = o.optString(key).trim(); if (v.isNotBlank()) return v
             }
-            val kinds = HashSet<String>()
-            for (key in listOf("allowed_devices", "device_types", "devices", "allowed_device_types")) {
-                val arr = o.optJSONArray(key) ?: continue
-                for (i in 0 until arr.length()) {
-                    val item = arr.opt(i)
-                    val raw = when (item) {
-                        is JSONObject -> item.optString("device_type")
-                            .ifBlank { item.optString("type") }
-                        else -> item?.toString().orEmpty()
-                    }.lowercase()
-                    when (raw) {
-                        "android", "mobile", "phone" -> kinds.add("mobile")
-                        "desktop", "windows", "computer", "pc" -> kinds.add("computer")
-                        "extension", "browser" -> kinds.add("extension")
-                    }
-                }
-            }
-            if (o.optBoolean("includes_mobile", false) ||
-                o.optBoolean("allow_mobile", false) ||
-                o.optBoolean("mobile", false)
-            ) kinds.add("mobile")
-            if (o.optBoolean("includes_computer", false) ||
-                o.optBoolean("includes_desktop", false) ||
-                o.optBoolean("allow_desktop", false) ||
-                o.optBoolean("desktop", false)
-            ) kinds.add("computer")
-            if (o.optBoolean("includes_extension", false) ||
-                o.optBoolean("includes_browser", false) ||
-                o.optBoolean("allow_extension", false) ||
-                o.optBoolean("extension", false)
-            ) kinds.add("extension")
-            return when {
-                kinds.isEmpty() -> ""
-                kinds == setOf("mobile") -> "Mobile · মোবাইল"
-                kinds == setOf("mobile", "computer") ->
-                    "Mobile + Computer · মোবাইল + কম্পিউটার"
-                kinds.containsAll(setOf("mobile", "computer", "extension")) ->
-                    "Mobile + Computer + Extension · মোবাইল + কম্পিউটার + এক্সটেনশন"
-                else -> listOf("mobile", "computer", "extension")
-                    .filter { kinds.contains(it) }
-                    .joinToString(" + ") { it.replaceFirstChar { c -> c.uppercase() } }
-            }
+            return ""
         }
 
         fun listFromJson(arr: JSONArray?): List<PackageInfo> {
             if (arr == null) return emptyList()
             val out = ArrayList<PackageInfo>()
-            for (i in 0 until arr.length()) {
-                arr.optJSONObject(i)?.let { out.add(fromJson(it)) }
-            }
-            return out
+            for (i in 0 until arr.length()) arr.optJSONObject(i)?.let { out.add(fromJson(it)) }
+            return out.sortedWith(compareBy({ it.groupRank }, { it.days ?: 0 }, { it.displayName }))
         }
     }
 }

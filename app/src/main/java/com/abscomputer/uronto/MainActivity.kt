@@ -139,7 +139,7 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.navPackages).setOnClickListener {
             showPanel(panelPackages, R.id.navPackages)
-            if (!packagesLoaded) loadPackages()
+            loadPackages() // always live from API
         }
         findViewById<Button>(R.id.navAccount).setOnClickListener {
             showPanel(panelAccount, R.id.navAccount)
@@ -363,21 +363,30 @@ class MainActivity : AppCompatActivity() {
                     return@packages
                 }
                 val inflater = LayoutInflater.from(this)
+                var lastGroup = ""
                 list.forEach { pkg ->
+                    if (pkg.groupLabel != lastGroup) {
+                        lastGroup = pkg.groupLabel
+                        val head = TextView(this)
+                        head.text = pkg.groupLabel
+                        head.textSize = 16f
+                        head.setTypeface(head.typeface, android.graphics.Typeface.BOLD)
+                        head.setTextColor(getColor(R.color.text_primary))
+                        head.setPadding(4, 26, 4, 10)
+                        container.addView(head)
+                    }
                     val row = inflater.inflate(R.layout.item_package, container, false)
                     row.findViewById<TextView>(R.id.textPkgName).text = pkg.displayName
                     row.findViewById<TextView>(R.id.textPkgBadge).text = pkg.badge
                     row.findViewById<TextView>(R.id.textPkgPrice).text = pkg.displayPrice
-                    val meta = listOfNotNull(
-                        pkg.days?.let { "$it দিন" },
-                        pkg.type.takeIf { it.isNotBlank() },
-                        pkg.tierLabel.takeIf { it.isNotBlank() }
-                    ).joinToString(" · ")
+                    val meta = listOf(pkg.durationLabel, pkg.tierLabel)
+                        .filter { it.isNotBlank() }.joinToString(" · ")
                     row.findViewById<TextView>(R.id.textPkgMeta).text = meta
+                    val body = listOf(pkg.desc) + pkg.features.map { "✓ $it" }
                     row.findViewById<TextView>(R.id.textPkgFeatures).text =
-                        pkg.features.joinToString("\n") { "✓ $it" }
+                        body.filter { it.isNotBlank() }.joinToString("\n")
                     row.findViewById<Button>(R.id.btnPkgOrder).setOnClickListener {
-                        openUrl(AppConfig.PRODUCT_URL)
+                        openUrl(pkg.orderUrl)
                     }
                     container.addView(row)
                 }
