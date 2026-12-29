@@ -11,8 +11,8 @@ android {
         applicationId = "com.abscomputer.uronto"
         minSdk = 26
         targetSdk = 34
-        versionCode = 6
-        versionName = "0.1.5"
+        versionCode = 7
+        versionName = "0.1.6"
     }
 
     // Permanent release signing (v0.1.4): the keystore lives in GitHub
